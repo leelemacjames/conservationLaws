@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conservation Laws Across Physics</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 { color: #667eea; margin-bottom: 10px; text-align: center; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 1.1em; }
+        
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #667eea;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 12px 20px;
+            background: #e9ecef;
+            border: none;
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.3s;
+        }
+        
+        .tab:hover { background: #dee2e6; }
+        .tab.active { background: #667eea; color: white; }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .stage {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 3px solid #667eea;
+        }
+        
+        .stage h2 { color: #667eea; margin-bottom: 20px; }
+        
+        .info-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .info-box h3 { color: #856404; margin-bottom: 10px; }
+        .info-box p { color: #856404; line-height: 1.8; margin-bottom: 10px; }
+        
+        .law-card {
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            transition: transform 0.2s;
+        }
+        
+        .law-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .law-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .equation-box {
+            background: #e7f3ff;
+            border: 3px solid #2196F3;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1.3em;
+            text-align: center;
+            color: #0d47a1;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+        
+        .data-table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .data-table tr:hover {
+            background: #f5f5f5;
+        }
+        
+        canvas {
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            background: white;
+            display: block;
+            margin: 20px auto;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .problem-box {
+            background: #e7f3ff;
+            border: 2px solid #2196F3;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .problem-box h3 {
+            color: #0d47a1;
+            margin-bottom: 15px;
+        }
+        
+        .solution-box {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            display: none;
+        }
+        
+        .solution-box.revealed {
+            display: block;
+        }
+        
+        .solution-box h4 {
+            color: #155724;
+            margin-bottom: 10px;
+        }
+        
+        .step {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin: 10px 5px;
+        }
+        
+        button:hover { background: #5568d3; }
+        
+        .connection-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+        
+        .connection-box h3 {
+            margin-bottom: 15px;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .discipline {
+            display: inline-block;
+            padding: 8px 15px;
+            margin: 5px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .mechanics { background: #3b82f6; color: white; }
+        .thermo { background: #ef4444; color: white; }
+        .electric { background: #fbbf24; color: #333; }
+        .nuclear { background: #10b981; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚖️ Conservation Laws Across Physics</h1>
+        <p class="subtitle">The fundamental symmetries that govern all physical processes</p>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('preamble')">Preamble</button>
+            <button class="tab" onclick="showTab('overview')">Conservation Overview</button>
+            <button class="tab" onclick="showTab('mechanics')">Mechanics</button>
+            <button class="tab" onclick="showTab('thermo')">Thermodynamics</button>
+            <button class="tab" onclick="showTab('electric')">Electrical</button>
+            <button class="tab" onclick="showTab('nuclear')">Nuclear & Particle</button>
+            <button class="tab" onclick="showTab('angular')">Angular Momentum</button>
+            <button class="tab" onclick="showTab('problems')">Problem Solving</button>
+        </div>
+        
+        <!-- PREAMBLE TAB -->
+        <div id="preamble" class="tab-content active">
+            <div class="stage">
+                <h2>🌌 The Deep Meaning of Conservation</h2>
+                
+                <div class="info-box">
+                    <h3>What is a Conservation Law?</h3>
+                    <p>A <strong>conservation law</strong> states that a particular measurable property of an isolated system does not change as the system evolves over time.</p>
+                    <p>These laws are among the most profound discoveries in physics - they emerge from the <strong>symmetries of nature</strong>.</p>
+                </div>
+                
+                <div class="connection-box">
+                    <h3>Noether's Theorem: Symmetry → Conservation</h3>
+                    <p style="line-height: 1.8;">Emmy Noether (1918) proved that every conservation law corresponds to a fundamental symmetry:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px; line-height: 1.8;">
+                        <li><strong>Time translation symmetry</strong> (physics same at all times) → Energy conservation</li>
+                        <li><strong>Space translation symmetry</strong> (physics same at all locations) → Momentum conservation</li>
+                        <li><strong>Rotational symmetry</strong> (physics same in all directions) → Angular momentum conservation</li>
+                        <li><strong>Gauge symmetry</strong> → Charge conservation</li>
+                    </ul>
+                </div>
+                
+                <div class="stage">
+                    <h3>Conservation Across All Physics</h3>
+                    
+                    <div style="text-align: center; margin: 20px 0;">
+                        <span class="discipline mechanics">Mechanics</span>
+                        <span class="discipline thermo">Thermodynamics</span>
+                        <span class="discipline electric">Electrical</span>
+                        <span class="discipline nuclear">Nuclear</span>
+                    </div>
+                    
+                    <div class="info-box" style="background: #e7f3ff; border-color: #2196F3;">
+                        <h3 style="color: #0d47a1;">Universal Conservation Laws</h3>
+                        <p style="color: #0d47a1;"><strong>Energy:</strong> Conserved in ALL processes (though it transforms between forms)</p>
+                        <p style="color: #0d47a1;"><strong>Momentum:</strong> Conserved in isolated systems (linear and angular)</p>
+                        <p style="color: #0d47a1;"><strong>Charge:</strong> Never created or destroyed (electric, baryon, lepton)</p>
+                        <p style="color: #0d47a1;"><strong>Mass-Energy:</strong> Unified conservation in relativistic physics</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stage">
+                <h2>🔗 The Unity of Physics</h2>
+                
+                <canvas id="unity-canvas" width="800" height="400"></canvas>
+                
+                <div class="info-box">
+                    <h3>Energy: The Common Currency</h3>
+                    <p>Energy can transform between many forms, but the <strong>total is always conserved</strong>:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px; line-height: 1.8;">
+                        <li><strong>Mechanical:</strong> Kinetic + Potential → Work</li>
+                        <li><strong>Thermal:</strong> Internal energy → Heat transfer</li>
+                        <li><strong>Electrical:</strong> Voltage × Charge → Power</li>
+                        <li><strong>Nuclear:</strong> Mass defect → Binding energy</li>
+                        <li><strong>Chemical:</strong> Bond energy → Reactions</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- OVERVIEW TAB -->
+        <div id="overview" class="tab-content">
+            <div class="stage">
+                <h2>📋 Conservation Laws: Complete Reference</h2>
+                
+                <h3>Classical Mechanics</h3>
+                <table class="data-table">
+                    <tr>
+                        <th>Conservation Law</th>
+                        <th>Symbol</th>
+                        <th>Equation</th>
+                        <th>Units</th>
+                    </tr>
+                    <tr>
+                        <td>Mass</td>
+                        <td>m</td>
+                        <td>m<sub>initial</sub> = m<sub>final</sub></td>
+                        <td>kg</td>
+                    </tr>
+                    <tr>
+                        <td>Energy</td>
+                        <td>E</td>
+                        <td>K<sub>i</sub> + U<sub>i</sub> = K<sub>f</sub> + U<sub>f</sub></td>
+                        <td>J</td>
+                    </tr>
+                    <tr>
+                        <td>Linear Momentum</td>
+                        <td>p</td>
+                        <td>p<sub>initial</sub> = p<sub>final</sub></td>
+                        <td>kg·m/s</td>
+                    </tr>
+                    <tr>
+                        <td>Angular Momentum</td>
+                        <td>L</td>
+                        <td>L<sub>initial</sub> = L<sub>final</sub></td>
+                        <td>kg·m²/s</td>
+                    </tr>
+                    <tr>
+                        <td>Mass-Energy</td>
+                        <td>E = mc²</td>
+                        <td>E<sub>initial</sub> = E<sub>final</sub></td>
+                        <td>J</td>
+                    </tr>
+                </table>
+                
+                <h3 style="margin-top: 30px;">Thermodynamics</h3>
+                <table class="data-table">
+                    <tr>
+                        <th>Law</th>
+                        <th>Symbol</th>
+                        <th>Statement</th>
+                        <th>Units</th>
+                    </tr>
+                    <tr>
+                        <td>Zeroth Law</td>
+                        <td>T</td>
+                        <td>Temperature conserved in equilibrium</td>
+                        <td>K</td>
+                    </tr>
+                    <tr>
+                        <td>First Law</td>
+                        <td>U</td>
+                        <td>ΔU = Q - W (Energy conservation)</td>
+                        <td>J</td>
+                    </tr>
+                    <tr>
+                        <td>Second Law</td>
+                        <td>S</td>
+                        <td>ΔS ≥ 0 (Entropy increases)</td>
+                        <td>J/K</td>
+                    </tr>
+                </table>
+                
+                <h3 style="margin-top: 30px;">Electrical (Kirchhoff's Laws)</h3>
+                <table class="data-table">
+                    <tr>
+                        <th>Law</th>
+                        <th>Conservation</th>
+                        <th>Equation</th>
+                    </tr>
+                    <tr>
+                        <td>Kirchhoff's First (Current)</td>
+                        <td>Charge</td>
+                        <td>ΣI<sub>in</sub> = ΣI<sub>out</sub></td>
+                    </tr>
+                    <tr>
+                        <td>Kirchhoff's Second (Voltage)</td>
+                        <td>Energy</td>
+                        <td>Σε = ΣV<sub>drop</sub></td>
+                    </tr>
+                </table>
+                
+                <h3 style="margin-top: 30px;">Particle Physics</h3>
+                <table class="data-table">
+                    <tr>
+                        <th>Conservation Law</th>
+                        <th>Symbol</th>
+                        <th>Example Reaction</th>
+                    </tr>
+                    <tr>
+                        <td>Charge</td>
+                        <td>Q</td>
+                        <td>p → n + e⁺ + νₑ</td>
+                    </tr>
+                    <tr>
+                        <td>Baryon Number</td>
+                        <td>B</td>
+                        <td>n → p + e⁻ + ν̄ₑ</td>
+                    </tr>
+                    <tr>
+                        <td>Lepton Number</td>
+                        <td>L</td>
+                        <td>μ⁻ → e⁻ + ν̄ₑ + νμ</td>
+                    </tr>
+                    <tr>
+                        <td>Strangeness</td>
+                        <td>S</td>
+                        <td>K⁻ + p → Λ⁰ + π⁻</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <!-- MECHANICS TAB -->
+        <div id="mechanics" class="tab-content">
+            <div class="stage">
+                <h2>⚙️ Conservation in Mechanics</h2>
+                
+                <div class="law-card">
+                    <h3>Conservation of Energy</h3>
+                    <div class="equation-box">
+                        K<sub>i</sub> + U<sub>i</sub> = K<sub>f</sub> + U<sub>f</sub>
+                    </div>
+                    <p><strong>Kinetic Energy:</strong> K = ½mv²</p>
+                    <p><strong>Potential Energy (gravity):</strong> U = mgh</p>
+                    <p><strong>Potential Energy (spring):</strong> U = ½kx²</p>
+                </div>
+                
+                <div class="law-card">
+                    <h3>Conservation of Linear Momentum</h3>
+                    <div class="equation-box">
+                        Σp<sub>before</sub> = Σp<sub>after</sub>
+                    </div>
+                    <p><strong>Momentum:</strong> p = mv</p>
+                    <p><strong>Applies to:</strong> Collisions, explosions, rocket propulsion</p>
+                </div>
+                
+                <canvas id="collision-canvas" width="800" height="400"></canvas>
+                
+                <div class="problem-box">
+                    <h3>Example: Elastic Collision</h3>
+                    <p>Two carts collide on a frictionless track:</p>
+                    <p>Cart 1: m₁ = 2 kg, v₁ = 3 m/s →</p>
+                    <p>Cart 2: m₂ = 1 kg, v₂ = 0 m/s</p>
+                    <p><strong>Find final velocities after elastic collision.</strong></p>
+                    <button onclick="toggleSolution('mech-sol-1')">Show Solution</button>
+                    
+                    <div id="mech-sol-1" class="solution-box">
+                        <h4>Solution:</h4>
+                        <div class="step">
+                            <strong>Conservation of Momentum:</strong><br>
+                            m₁v₁ + m₂v₂ = m₁v₁' + m₂v₂'<br>
+                            2(3) + 1(0) = 2v₁' + 1v₂'<br>
+                            6 = 2v₁' + v₂' ... (1)
+                        </div>
+                        <div class="step">
+                            <strong>Conservation of Energy (elastic):</strong><br>
+                            ½m₁v₁² + ½m₂v₂² = ½m₁v₁'² + ½m₂v₂'²<br>
+                            ½(2)(3²) + 0 = ½(2)(v₁'²) + ½(1)(v₂'²)<br>
+                            9 = v₁'² + ½v₂'² ... (2)
+                        </div>
+                        <div class="step">
+                            <strong>Solving:</strong><br>
+                            v₁' = 1 m/s →<br>
+                            v₂' = 4 m/s →
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- THERMODYNAMICS TAB -->
+        <div id="thermo" class="tab-content">
+            <div class="stage">
+                <h2>🔥 Conservation in Thermodynamics</h2>
+                
+                <div class="law-card">
+                    <h3>First Law of Thermodynamics</h3>
+                    <div class="equation-box">
+                        ΔU = Q - W
+                    </div>
+                    <p><strong>ΔU</strong> = Change in internal energy (J)</p>
+                    <p><strong>Q</strong> = Heat added to system (J)</p>
+                    <p><strong>W</strong> = Work done BY system (J)</p>
+                </div>
+                
+                <canvas id="thermo-canvas" width="800" height="400"></canvas>
+                
+                <div class="problem-box">
+                    <h3>Example: Gas Expansion</h3>
+                    <p>A gas absorbs 500 J of heat and does 300 J of work on a piston.</p>
+                    <p><strong>Find the change in internal energy.</strong></p>
+                    <button onclick="toggleSolution('thermo-sol-1')">Show Solution</button>
+                    
+                    <div id="thermo-sol-1" class="solution-box">
+                        <h4>Solution:</h4>
+                        <div class="step">
+                            <strong>Apply First Law:</strong><br>
+                            ΔU = Q - W<br>
+                            ΔU = 500 J - 300 J<br>
+                            <strong>ΔU = 200 J</strong>
+                        </div>
+                        <div class="step">
+                            The internal energy increases by 200 J. The gas stores energy even after doing work.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="info-box" style="background: #d4edda; border-color: #28a745; margin-top: 20px;">
+                    <h3 style="color: #155724;">Energy Flow in Thermodynamics</h3>
+                    <p style="color: #155724;"><strong>Heat in (Q > 0):</strong> Energy transferred TO system</p>
+                    <p style="color: #155724;"><strong>Work out (W > 0):</strong> Energy transferred FROM system</p>
+                    <p style="color: #155724;"><strong>Net result:</strong> Change in internal energy ΔU</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ELECTRICAL TAB -->
+        <div id="electric" class="tab-content">
+            <div class="stage">
+                <h2>⚡ Conservation in Electrical Circuits</h2>
+                
+                <div class="law-card">
+                    <h3>Kirchhoff's Current Law (KCL)</h3>
+                    <div class="equation-box">
+                        ΣI<sub>in</sub> = ΣI<sub>out</sub>
+                    </div>
+                    <p><strong>Conservation of:</strong> Electric charge</p>
+                    <p><strong>Meaning:</strong> Charge cannot accumulate at a junction</p>
+                </div>
+                
+                <div class="law-card">
+                    <h3>Kirchhoff's Voltage Law (KVL)</h3>
+                    <div class="equation-box">
+                        Σε = ΣV<sub>drop</sub>
+                    </div>
+                    <p><strong>Conservation of:</strong> Energy</p>
+                    <p><strong>Meaning:</strong> Energy gained from sources = Energy lost in resistors</p>
+                </div>
+                
+                <canvas id="circuit-canvas" width="800" height="500"></canvas>
+                
+                <div class="problem-box">
+                    <h3>Example: Series Circuit with KVL</h3>
+                    <p>Battery: ε = 12 V</p>
+                    <p>Resistors: R₁ = 3 Ω, R₂ = 5 Ω</p>
+                    <p><strong>Find current and voltage drops.</strong></p>
+                    <button onclick="toggleSolution('elec-sol-1')">Show Solution</button>
+                    
+                    <div id="elec-sol-1" class="solution-box">
+                        <h4>Solution:</h4>
+                        <div class="step">
+                            <strong>Total Resistance:</strong><br>
+                            R<sub>total</sub> = R₁ + R₂ = 3 + 5 = 8 Ω
+                        </div>
+                        <div class="step">
+                            <strong>Current (Ohm's Law):</strong><br>
+                            I = ε / R<sub>total</sub> = 12 / 8 = 1.5 A
+                        </div>
+                        <div class="step">
+                            <strong>Voltage Drops:</strong><br>
+                            V₁ = IR₁ = 1.5 × 3 = 4.5 V<br>
+                            V₂ = IR₂ = 1.5 × 5 = 7.5 V
+                        </div>
+                        <div class="step">
+                            <strong>Check KVL:</strong><br>
+                            ε = V₁ + V₂<br>
+                            12 V = 4.5 V + 7.5 V ✓
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- NUCLEAR TAB -->
+        <div id="nuclear" class="tab-content">
+            <div class="stage">
+                <h2>☢️ Conservation in Nuclear Physics</h2>
+                
+                <div class="law-card">
+                    <h3>Mass-Energy Conservation</h3>
+                    <div class="equation-box">
+                        E = mc²
+                    </div>
+                    <p><strong>Mass and energy are interchangeable</strong></p>
+                    <p>In nuclear reactions, Δm converts to ΔE</p>
+                </div>
+                
+                <div class="law-card">
+                    <h3>Conservation Laws in Particle Reactions</h3>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li><strong>Charge (Q):</strong> Total charge before = Total charge after</li>
+                        <li><strong>Baryon number (B):</strong> Protons + neutrons conserved</li>
+                        <li><strong>Lepton number (L):</strong> Electrons + neutrinos conserved</li>
+                        <li><strong>Strangeness (S):</strong> Conserved in strong interactions</li>
+                    </ul>
+                </div>
+                
+                <div class="problem-box">
+                    <h3>Example: Proton-Proton Fusion</h3>
+                    <p>⁴H → ⁴He + 2β⁺ + 2νₑ + 2γ</p>
+                    <p>Mass defect: Δm = 0.02650 u</p>
+                    <p><strong>Calculate energy released.</strong></p>
+                    <button onclick="toggleSolution('nuc-sol-1')">Show Solution</button>
+                    
+                    <div id="nuc-sol-1" class="solution-box">
+                        <h4>Solution:</h4>
+                        <div class="step">
+                            <strong>Mass-Energy Equivalence:</strong><br>
+                            E = Δm × c²<br>
+                            Using: 1 u = 931.5 MeV/c²
+                        </div>
+                        <div class="step">
+                            <strong>Calculate:</strong><br>
+                            E = 0.02650 u × 931.5 MeV/u<br>
+                            <strong>E = 24.7 MeV</strong>
+                        </div>
+                        <div class="step">
+                            <strong>Additional from positron annihilation:</strong><br>
+                            2 positrons × 0.511 MeV each = 1.022 MeV<br>
+                            <strong>Total ≈ 26.7 MeV</strong>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="info-box" style="background: #e7f3ff; border-color: #2196F3; margin-top: 20px;">
+                    <h3 style="color: #0d47a1;">Conservation Checks</h3>
+                    <p style="color: #0d47a1;"><strong>Charge:</strong> 4(+1) → 2(+1) + 2(+1) + 0 + 0 ✓</p>
+                    <p style="color: #0d47a1;"><strong>Baryon number:</strong> 4(1) → 4(1) + 0 + 0 + 0 ✓</p>
+                    <p style="color: #0d47a1;"><strong>Lepton number:</strong> 0 → 0 + 2(-1) + 2(+1) + 0 ✓</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ANGULAR MOMENTUM TAB -->
+        <div id="angular" class="tab-content">
+            <div class="stage">
+                <h2>🔄 Angular Momentum & Torque</h2>
+                
+                <div class="law-card">
+                    <h3>Conservation of Angular Momentum</h3>
+                    <div class="equation-box">
+                        L<sub>initial</sub> = L<sub>final</sub>
+                    </div>
+                    <p><strong>Angular Momentum:</strong> L = Iω</p>
+                    <p><strong>I</strong> = moment of inertia (kg·m²)</p>
+                    <p><strong>ω</strong> = angular velocity (rad/s)</p>
+                </div>
+                
+                <div class="law-card">
+                    <h3>Torque and Moments</h3>
+                    <div class="equation-box">
+                        τ = r × F = rF sin(θ)
+                    </div>
+                    <p><strong>τ</strong> = torque (N·m)</p>
+                    <p><strong>r</strong> = distance from pivot (m)</p>
+                    <p><strong>F</strong> = applied force (N)</p>
+                    <p><strong>Equilibrium:</strong> Στ = 0 (no net torque)</p>
+                </div>
+                
+                <canvas id="angular-canvas" width="800" height="500"></canvas>
+                
+                <div class="problem-box">
+                    <h3>Example: Ice Skater Spinning</h3>
+                    <p>Initial: I₁ = 5 kg·m², ω₁ = 2 rad/s</p>
+                    <p>Pulls arms in: I₂ = 2 kg·m²</p>
+                    <p><strong>Find final angular velocity ω₂.</strong></p>
+                    <button onclick="toggleSolution('ang-sol-1')">Show Solution</button>
+                    
+                    <div id="ang-sol-1" class="solution-box">
+                        <h4>Solution:</h4>
+                        <div class="step">
+                            <strong>Conservation of Angular Momentum:</strong><br>
+                            L₁ = L₂<br>
+                            I₁ω₁ = I₂ω₂
+                        </div>
+                        <div class="step">
+                            <strong>Solve for ω₂:</strong><br>
+                            ω₂ = (I₁/I₂)ω₁<br>
+                            ω₂ = (5/2) × 2<br>
+                            <strong>ω₂ = 5 rad/s</strong>
+                        </div>
+                        <div class="step">
+                            The skater spins faster when moment of inertia decreases!
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="problem-box" style="margin-top: 20px;">
+                    <h3>Example: Balanced Seesaw</h3>
+                    <p>Mass m₁ = 30 kg at distance r₁ = 2 m from pivot</p>
+                    <p>Mass m₂ = 20 kg on other side</p>
+                    <p><strong>Where should m₂ sit for equilibrium?</strong></p>
+                    <button onclick="toggleSolution('ang-sol-2')">Show Solution</button>
+                    
+                    <div id="ang-sol-2" class="solution-box">
+                        <h4>Solution:</h4>
+                        <div class="step">
+                            <strong>Equilibrium Condition:</strong><br>
+                            Στ = 0<br>
+                            τ₁ = τ₂
+                        </div>
+                        <div class="step">
+                            <strong>Torques:</strong><br>
+                            m₁gr₁ = m₂gr₂<br>
+                            30 × r₁ = 20 × r₂<br>
+                            30 × 2 = 20 × r₂
+                        </div>
+                        <div class="step">
+                            <strong>Solve:</strong><br>
+                            r₂ = 60 / 20<br>
+                            <strong>r₂ = 3 m</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PROBLEMS TAB -->
+        <div id="problems" class="tab-content">
+            <div class="stage">
+                <h2>🧮 Multi-Disciplinary Problems</h2>
+                
+                <div class="problem-box">
+                    <h3>Problem 1: Energy Chain (All Disciplines)</h3>
+                    <p>A 1000 kg car traveling at 20 m/s crashes and comes to rest. The brakes convert kinetic energy to thermal energy.</p>
+                    <p><strong>(a)</strong> Calculate initial kinetic energy</p>
+                    <p><strong>(b)</strong> If all this energy heats the brake pads (m = 5 kg, c = 500 J/kg·K), find ΔT</p>
+                    <p><strong>(c)</strong> If 10% converts to electrical noise in nearby wires, what's the power if it happens in 2 seconds?</p>
+                    <button onclick="toggleSolution('multi-sol-1')">Show Solution</button>
+                    
+                    <div id="multi-sol-1" class="solution-box">
+                        <h4>Solution:</h4>
+                        <div class="step">
+                            <strong>(a) Mechanical Energy:</strong><br>
+                            K = ½mv²<br>
+                            K = ½(1000)(20²)<br>
+                            <strong>K = 200,000 J = 200 kJ</strong>
+                        </div>
+                        <div class="step">
+                            <strong>(b) Thermodynamics:</strong><br>
+                            Q = mcΔT<br>
+                            200,000 = 5 × 500 × ΔT<br>
+                            <strong>ΔT = 80 K (or 80°C)</strong>
+                        </div>
+                        <div class="step">
+                            <strong>(c) Electrical Power:</strong><br>
+                            E<sub>elec</sub> = 0.1 × 200,000 = 20,000 J<br>
+                            P = E/t = 20,000 / 2<br>
+                            <strong>P = 10,000 W = 10 kW</strong>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="problem-box">
+                    <h3>Problem 2: Nuclear to Electrical</h3>
+                    <p>A nuclear power plant converts mass to energy via E = mc².</p>
+                    <p>Mass consumed: 0.001 kg/day</p>
+                    <p>Efficiency: 33% (nuclear → electrical)</p>
+                    <p><strong>Calculate average electrical power output.</strong></p>
+                    <button onclick="toggleSolution('multi-sol-2')">Show Solution</button>
+                    
+                    <div id="multi-sol-2" class="solution-box">
+                        <h4>Solution:</h4>
+                        <div class="step">
+                            <strong>Nuclear Energy Released:</strong><br>
+                            E = mc²<br>
+                            E = 0.001 × (3 × 10⁸)²<br>
+                            E = 9 × 10¹³ J
+                        </div>
+                        <div class="step">
+                            <strong>Electrical Energy:</strong><br>
+                            E<sub>elec</sub> = 0.33 × 9 × 10¹³<br>
+                            E<sub>elec</sub> = 2.97 × 10¹³ J
+                        </div>
+                        <div class="step">
+                            <strong>Power (1 day = 86400 s):</strong><br>
+                            P = E/t = 2.97 × 10¹³ / 86400<br>
+                            <strong>P ≈ 344 MW</strong>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="problem-box">
+                    <h3>Problem 3: Rotating Collision (Angular Momentum)</h3>
+                    <p>A disk (I = 0.5 kg·m², ω = 10 rad/s) has a mass (0.2 kg) dropped onto it at radius 0.3 m.</p>
+                    <p><strong>Find final angular velocity.</strong></p>
+                    <button onclick="toggleSolution('multi-sol-3')">Show Solution</button>
+                    
+                    <div id="multi-sol-3" class="solution-box">
+                        <h4>Solution:</h4>
+                        <div class="step">
+                            <strong>Initial Angular Momentum:</strong><br>
+                            L<sub>i</sub> = I<sub>disk</sub>ω<sub>i</sub><br>
+                            L<sub>i</sub> = 0.5 × 10 = 5 kg·m²/s
+                        </div>
+                        <div class="step">
+                            <strong>Final Moment of Inertia:</strong><br>
+                            I<sub>f</sub> = I<sub>disk</sub> + mr²<br>
+                            I<sub>f</sub> = 0.5 + 0.2 × (0.3²)<br>
+                            I<sub>f</sub> = 0.5 + 0.018 = 0.518 kg·m²
+                        </div>
+                        <div class="step">
+                            <strong>Conservation:</strong><br>
+                            L<sub>i</sub> = L<sub>f</sub><br>
+                            5 = 0.518 × ω<sub>f</sub><br>
+                            <strong>ω<sub>f</sub> ≈ 9.65 rad/s</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(name) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(name).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Draw visualizations when tabs are shown
+            if (name === 'preamble') drawUnity();
+            if (name === 'mechanics') drawCollision();
+            if (name === 'thermo') drawThermo();
+            if (name === 'electric') drawCircuit();
+            if (name === 'angular') drawAngular();
+        }
+        
+        function toggleSolution(id) {
+            const solution = document.getElementById(id);
+            solution.classList.toggle('revealed');
+        }
+        
+        // Unity of Physics Visualization
+        function drawUnity() {
+            const canvas = document.getElementById('unity-canvas');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            const centerX = width / 2;
+            const centerY = height / 2;
+            
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Central circle - Energy
+            ctx.fillStyle = '#667eea';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 60, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 18px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('ENERGY', centerX, centerY);
+            
+            // Surrounding disciplines
+            const disciplines = [
+                { name: 'Mechanical', color: '#3b82f6', angle: 0 },
+                { name: 'Thermal', color: '#ef4444', angle: Math.PI/2 },
+                { name: 'Electrical', color: '#fbbf24', angle: Math.PI },
+                { name: 'Nuclear', color: '#10b981', angle: 3*Math.PI/2 }
+            ];
+            
+            const radius = 150;
+            disciplines.forEach(d => {
+                const x = centerX + radius * Math.cos(d.angle);
+                const y = centerY + radius * Math.sin(d.angle);
+                
+                // Circle
+                ctx.fillStyle = d.color;
+                ctx.beginPath();
+                ctx.arc(x, y, 50, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // Connecting line
+                ctx.strokeStyle = d.color;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+                
+                // Text
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(d.name, x, y + 5);
+            });
+            
+            // Arrows showing transformation
+            ctx.strokeStyle = '#764ba2';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            for (let i = 0; i < 4; i++) {
+                const angle1 = i * Math.PI/2;
+                const angle2 = (i + 1) * Math.PI/2;
+                const r = radius + 30;
+                
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, r, angle1, angle2);
+                ctx.stroke();
+            }
+            ctx.setLineDash([]);
+        }
+        
+        // Collision Visualization
+        function drawCollision() {
+            const canvas = document.getElementById('collision-canvas');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            const centerY = height / 2;
+            
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Before collision - Cart 1
+            ctx.fillStyle = '#3b82f6';
+            ctx.fillRect(100, centerY - 60, 80, 60);
+            ctx.fillStyle = 'white';
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('m₁=2kg', 140, centerY - 30);
+            ctx.fillText('v₁=3m/s', 140, centerY - 10);
+            
+            // Velocity arrow from cart 1
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(190, centerY - 30);
+            ctx.lineTo(260, centerY - 30);
+            ctx.stroke();
+            
+            // Arrow head
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.moveTo(260, centerY - 30);
+            ctx.lineTo(245, centerY - 37);
+            ctx.lineTo(245, centerY - 23);
+            ctx.fill();
+            
+            // Before collision - Cart 2
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(300, centerY - 40, 60, 60);
+            ctx.fillStyle = 'white';
+            ctx.fillText('m₂=1kg', 330, centerY - 10);
+            ctx.fillText('v₂=0', 330, centerY + 10);
+            
+            // Divider
+            ctx.strokeStyle = '#999';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([10, 5]);
+            ctx.beginPath();
+            ctx.moveTo(width/2, 0);
+            ctx.lineTo(width/2, height);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            // After collision - Cart 1
+            ctx.fillStyle = '#3b82f6';
+            ctx.fillRect(480, centerY - 60, 80, 60);
+            ctx.fillStyle = 'white';
+            ctx.fillText('m₁=2kg', 520, centerY - 30);
+            ctx.fillText('v₁\'=1m/s', 520, centerY - 10);
+            
+            // Velocity arrow from cart 1 (after)
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(570, centerY - 30);
+            ctx.lineTo(610, centerY - 30);
+            ctx.stroke();
+            
+            // Arrow head
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.moveTo(610, centerY - 30);
+            ctx.lineTo(595, centerY - 37);
+            ctx.lineTo(595, centerY - 23);
+            ctx.fill();
+            
+            // After collision - Cart 2
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(630, centerY - 40, 60, 60);
+            ctx.fillStyle = 'white';
+            ctx.fillText('m₂=1kg', 660, centerY - 10);
+            ctx.fillText('v₂\'=4m/s', 660, centerY + 10);
+            
+            // Velocity arrow from cart 2 (after)
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(700, centerY - 10);
+            ctx.lineTo(760, centerY - 10);
+            ctx.stroke();
+            
+            // Arrow head
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.moveTo(760, centerY - 10);
+            ctx.lineTo(745, centerY - 17);
+            ctx.lineTo(745, centerY - 3);
+            ctx.fill();
+            
+            // Labels
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 18px Arial';
+            ctx.fillText('BEFORE', 200, 50);
+            ctx.fillText('AFTER', 600, 50);
+            
+            // Conservation equation
+            ctx.font = '14px Arial';
+            ctx.fillText('p_before = 2(3) + 1(0) = 6 kg·m/s', 200, height - 50);
+            ctx.fillText('p_after = 2(1) + 1(4) = 6 kg·m/s ✓', 600, height - 50);
+        }
+        
+        // Thermodynamics Visualization
+        function drawThermo() {
+            const canvas = document.getElementById('thermo-canvas');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            const centerX = width / 2;
+            const centerY = height / 2;
+            
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, width, height);
+            
+            // System box
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(centerX - 150, centerY - 100, 300, 200);
+            
+            ctx.fillStyle = '#667eea';
+            ctx.font = 'bold 20px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('SYSTEM', centerX, centerY);
+            
+            // Heat in (Q)
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(centerX - 200, centerY - 50);
+            ctx.lineTo(centerX - 160, centerY - 50);
+            ctx.stroke();
+            
+            // Arrow head
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.moveTo(centerX - 160, centerY - 50);
+            ctx.lineTo(centerX - 170, centerY - 55);
+            ctx.lineTo(centerX - 170, centerY - 45);
+            ctx.fill();
+            
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText('Q (Heat in)', centerX - 230, centerY - 60);
+            ctx.fillText('500 J', centerX - 230, centerY - 40);
+            
+            // Work out (W)
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(centerX + 150, centerY + 50);
+            ctx.lineTo(centerX + 200, centerY + 50);
+            ctx.stroke();
+            
+            // Arrow head
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.moveTo(centerX + 200, centerY + 50);
+            ctx.lineTo(centerX + 190, centerY + 45);
+            ctx.lineTo(centerX + 190, centerY + 55);
+            ctx.fill();
+            
+            ctx.fillText('W (Work out)', centerX + 230, centerY + 40);
+            ctx.fillText('300 J', centerX + 230, centerY + 60);
+            
+            // Internal energy change
+            ctx.fillStyle = '#667eea';
+            ctx.font = '18px Arial';
+            ctx.fillText('ΔU = Q - W', centerX, centerY + 30);
+            ctx.fillText('ΔU = 200 J', centerX, centerY + 50);
+        }
+        
+        // Circuit Visualization
+        function drawCircuit() {
+            const canvas = document.getElementById('circuit-canvas');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, width, height);
+            
+            const left = 200;
+            const right = 600;
+            const top = 100;
+            const bottom = 400;
+            const wireWidth = 4;
+            
+            // Draw the complete circuit loop
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = wireWidth;
+            
+            // Battery (left side)
+            ctx.beginPath();
+            ctx.moveTo(left, top);
+            ctx.lineTo(left, top + 50);
+            ctx.stroke();
+            
+            // Battery symbol
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(left - 25, top + 50);
+            ctx.lineTo(left + 25, top + 50);
+            ctx.stroke();
+            
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.moveTo(left - 20, top + 70);
+            ctx.lineTo(left + 20, top + 70);
+            ctx.stroke();
+            
+            ctx.fillStyle = '#ef4444';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'right';
+            ctx.fillText('12 V', left - 35, top + 60);
+            
+            // Wire from battery to R1
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = wireWidth;
+            ctx.beginPath();
+            ctx.moveTo(left, top + 70);
+            ctx.lineTo(left, bottom);
+            ctx.lineTo(right/2 + 50, bottom);
+            ctx.stroke();
+            
+            // R1 (bottom, horizontal)
+            ctx.fillStyle = '#3b82f6';
+            ctx.fillRect(right/2 + 50, bottom - 20, 120, 40);
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(right/2 + 50, bottom - 20, 120, 40);
+            
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('R₁ = 3Ω', right/2 + 110, bottom + 5);
+            
+            // Voltage label for R1
+            ctx.fillStyle = '#3b82f6';
+            ctx.font = '14px Arial';
+            ctx.fillText('V₁ = 4.5 V', right/2 + 110, bottom + 35);
+            
+            // Wire from R1 to R2
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = wireWidth;
+            ctx.beginPath();
+            ctx.moveTo(right/2 + 170, bottom);
+            ctx.lineTo(right, bottom);
+            ctx.lineTo(right, top + 170);
+            ctx.stroke();
+            
+            // R2 (right side, vertical)
+            ctx.fillStyle = '#10b981';
+            ctx.fillRect(right - 20, top + 50, 40, 120);
+            ctx.strokeStyle = '#059669';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(right - 20, top + 50, 40, 120);
+            
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('R₂', right, top + 105);
+            ctx.fillText('5Ω', right, top + 125);
+            
+            // Voltage label for R2
+            ctx.fillStyle = '#10b981';
+            ctx.font = '14px Arial';
+            ctx.fillText('V₂ = 7.5 V', right + 50, top + 110);
+            
+            // Wire from R2 back to battery
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = wireWidth;
+            ctx.beginPath();
+            ctx.moveTo(right, top + 50);
+            ctx.lineTo(right, top);
+            ctx.lineTo(left, top);
+            ctx.stroke();
+            
+            // Current arrow and label
+            ctx.strokeStyle = '#fbbf24';
+            ctx.fillStyle = '#fbbf24';
+            ctx.lineWidth = 3;
+            
+            // Arrow at top
+            ctx.beginPath();
+            ctx.moveTo(left + 100, top - 10);
+            ctx.lineTo(left + 150, top - 10);
+            ctx.stroke();
+            
+            // Arrow head
+            ctx.beginPath();
+            ctx.moveTo(left + 150, top - 10);
+            ctx.lineTo(left + 140, top - 16);
+            ctx.lineTo(left + 140, top - 4);
+            ctx.fill();
+            
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText('I = 1.5 A', left + 125, top - 25);
+            
+            // Title
+            ctx.fillStyle = '#667eea';
+            ctx.font = 'bold 20px Arial';
+            ctx.fillText('Series Circuit - KVL', width/2, 50);
+            
+            // KVL equation
+            ctx.fillStyle = '#333';
+            ctx.font = '16px Arial';
+            ctx.fillText('ε = V₁ + V₂', width/2, height - 40);
+            ctx.fillText('12 V = 4.5 V + 7.5 V ✓', width/2, height - 15);
+        }
+        
+        // Angular Momentum Visualization
+        function drawAngular() {
+            const canvas = document.getElementById('angular-canvas');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            const centerY = height / 2;
+            
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Before (arms out)
+            ctx.fillStyle = '#3b82f6';
+            ctx.beginPath();
+            ctx.arc(200, centerY, 80, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(200, centerY);
+            ctx.lineTo(120, centerY);
+            ctx.moveTo(200, centerY);
+            ctx.lineTo(280, centerY);
+            ctx.stroke();
+            
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('I₁ = 5', 200, centerY - 10);
+            ctx.fillText('ω₁ = 2', 200, centerY + 10);
+            
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText('BEFORE', 200, 50);
+            ctx.fillText('(Arms Out)', 200, 70);
+            
+            // Arrow
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(320, centerY);
+            ctx.lineTo(480, centerY);
+            ctx.stroke();
+            
+            // After (arms in)
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(600, centerY, 60, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(600, centerY);
+            ctx.lineTo(560, centerY);
+            ctx.moveTo(600, centerY);
+            ctx.lineTo(640, centerY);
+            ctx.stroke();
+            
+            ctx.fillStyle = 'white';
+            ctx.fillText('I₂ = 2', 600, centerY - 10);
+            ctx.fillText('ω₂ = 5', 600, centerY + 10);
+            
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText('AFTER', 600, 50);
+            ctx.fillText('(Arms In)', 600, 70);
+            
+            // Conservation equation
+            ctx.fillStyle = '#667eea';
+            ctx.font = '16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('L = Iω conserved', width/2, height - 60);
+            ctx.fillText('I₁ω₁ = I₂ω₂', width/2, height - 40);
+            ctx.fillText('5 × 2 = 2 × 5 ✓', width/2, height - 20);
+        }
+        
+        // Initialize
+        drawUnity();
+    </script>
+</body>
+</html>
